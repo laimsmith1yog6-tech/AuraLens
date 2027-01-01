@@ -50,9 +50,15 @@ jobs:
           fi
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_PATH" "${APK_PATH%.apk}-aligned.apk"
-          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" \
-            --ks-pass pass:android --key-pass pass:android \
-            --out "$APK_PATH" "${APK_PATH%.apk}-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --ks "$KEYSTORE" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$APK_PATH" \
+            "${APK_PATH%.apk}-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK_PATH"
 
       - name: Upload APK
@@ -60,4 +66,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AuraLens-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
